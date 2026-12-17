@@ -259,7 +259,7 @@ export async function acceptVolunteerAssignment(req, res, next) {
           acceptedAt: new Date()
         }
       },
-      { new: true }
+      { returnDocument: 'after' }
     );
 
     if (!assignment) {
@@ -355,7 +355,7 @@ export async function updateVolunteerAssignmentStatus(req, res, next) {
           [transition.timestamp]: new Date()
         }
       },
-      { new: true }
+      { returnDocument: 'after' }
     );
 
     if (!updatedAssignment) {

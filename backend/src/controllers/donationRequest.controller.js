@@ -2,6 +2,7 @@
 import DonationRequest from '../models/DonationRequest.js';
 import Donation from '../models/Donation.js';
 import User from '../models/User.js';
+import { sendNotification } from '../services/notification.service.js';
 
 // ======================================
 // HELPER: CHECK CURRENT ACCOUNT STATUS
@@ -90,6 +91,15 @@ export async function createDonationRequest(req, res, next) {
       .populate('donation')
       .populate('recipient', 'name email organisationName')
       .populate('donor', 'name email organisationName');
+
+      // NOTIFY DONOR OF NEW DONATION REQUEST
+await sendNotification({
+  recipient: donation.donor,
+  title: 'New donation request',
+  message: `${user.organisationName || user.name} has requested your donation: ${donation.title}.`,
+  type: 'donation_request',
+  link: '/dashboard'
+});
 
     return res.status(201).json({
       message: 'Your donation request has been submitted successfully.',
@@ -228,7 +238,7 @@ export async function reviewDonationRequest(req, res, next) {
             reviewedBy: user._id
           }
         },
-        { new: true }
+        { returnDocument: 'after' }
       )
         .populate('donation')
         .populate('recipient', 'name email organisationName')
@@ -263,7 +273,7 @@ export async function reviewDonationRequest(req, res, next) {
           recipient: request.recipient
         }
       },
-      { new: true }
+      { returnDocument: 'after' }
     );
 
     if (!donation) {
@@ -286,7 +296,7 @@ export async function reviewDonationRequest(req, res, next) {
           reviewedBy: user._id
         }
       },
-      { new: true }
+      { returnDocument: 'after' }
     )
       .populate('donation')
       .populate('recipient', 'name email organisationName')
@@ -366,7 +376,7 @@ export async function cancelDonationRequest(req, res, next) {
           status: 'cancelled'
         }
       },
-      { new: true }
+      { returnDocument: 'after' }
     )
       .populate('donation')
       .populate('donor', 'name email organisationName');

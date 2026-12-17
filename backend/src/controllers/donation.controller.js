@@ -175,20 +175,36 @@ export async function createDonation(req, res, next) {
         message: 'Invalid quantity unit.'
       });
     }
+const deadline = new Date(collectionDeadline);
 
-    const deadline = new Date(collectionDeadline);
+if (Number.isNaN(deadline.getTime())) {
+  return res.status(400).json({
+    message: 'Please provide a valid collection deadline.'
+  });
+}
 
-    if (Number.isNaN(deadline.getTime())) {
-      return res.status(400).json({
-        message: 'Please provide a valid collection deadline.'
-      });
-    }
+const now = new Date();
 
-    if (deadline <= new Date()) {
-      return res.status(400).json({
-        message: 'Collection deadline must be in the future.'
-      });
-    }
+const minimumDeadline = new Date(
+  now.getTime() + 30 * 60 * 1000
+);
+
+const maximumDeadline = new Date(
+  now.getTime() + 7 * 24 * 60 * 60 * 1000
+);
+
+if (deadline < minimumDeadline) {
+  return res.status(400).json({
+    message: 'Collection deadline must be at least 30 minutes from now.'
+  });
+}
+
+if (deadline > maximumDeadline) {
+  return res.status(400).json({
+    message: 'Collection deadline cannot be more than 7 days from now.'
+  });
+}
+
 
     if (
       allergens !== undefined &&

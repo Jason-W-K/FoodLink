@@ -2879,3 +2879,178 @@
     margin-top: 5px;
   }
 }
+/* GOOGLE MAPS NAVIGATION LINKS */
+
+.map-navigation-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 11px 17px;
+  margin: 8px 0 14px;
+  border-radius: 9px;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: all 0.2s ease;
+  width: fit-content;
+}
+
+.map-pickup-link {
+  background: #174d36;
+}
+
+.map-pickup-link:hover {
+  background: #103c2b;
+  transform: translateY(-2px);
+}
+
+.map-delivery-link {
+  background: #e58b2b;
+}
+
+.map-delivery-link:hover {
+  background: #c96f16;
+  transform: translateY(-2px);
+}
+
+.map-navigation-link:focus-visible {
+  outline: 3px solid #f29a38;
+  outline-offset: 3px;
+}
+
+
+/* FOODLINK INTERACTIVE MAP PREVIEW */
+
+.assignment-map-section {
+  margin: 22px 0;
+  padding: 18px;
+  background: #f5f8f4;
+  border: 1px solid #dce8dc;
+  border-radius: 14px;
+}
+
+.assignment-map-section h4 {
+  margin: 0 0 14px;
+  color: #174d36;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.foodlink-map-preview {
+  width: 100%;
+  overflow: hidden;
+  border-radius: 12px;
+  border: 1px solid #dce8dc;
+}
+
+.foodlink-map-preview .leaflet-container {
+  z-index: 1;
+}
+
+@media (max-width: 600px) {
+  .assignment-map-section {
+    padding: 12px;
+  }
+
+  .foodlink-map-preview .leaflet-container {
+    height: 240px !important;
+  }
+}
+
+
+
+/* GOOGLE MAPS DIRECTIONS BUTTON */
+
+.map-google-directions-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  margin-top: 12px;
+  padding: 13px 18px;
+  border-radius: 10px;
+  background: #174d36;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: all 0.2s ease;
+}
+
+.map-google-directions-link:hover {
+  background: #103c2b;
+  transform: translateY(-2px);
+  box-shadow: 0 5px 14px rgba(23, 77, 54, 0.18);
+}
+
+.map-google-directions-link:focus-visible {
+  outline: 3px solid #f29a38;
+  outline-offset: 3px;
+}
+
+
+/* VOLUNTEER ASSIGNMENT SECTIONS */
+
+.volunteer-assignment-group {
+  margin-top: 32px;
+  padding: 24px;
+  border: 1px solid #e1eae1;
+  border-radius: 16px;
+  background: #ffffff;
+}
+
+.volunteer-assignment-group > .dashboard-section-heading {
+  margin-bottom: 22px;
+}
+
+.volunteer-assignment-group > .dashboard-section-heading h3 {
+  color: #174d36;
+  margin-bottom: 7px;
+}
+
+.volunteer-assignment-group > .dashboard-section-heading p {
+  color: #68766d;
+  margin: 0;
+  font-size: 14px;
+}
+
+/* ACTIVE ASSIGNMENTS */
+
+.volunteer-assignment-group:first-of-type {
+  border-top: 4px solid #174d36;
+}
+
+/* COMPLETED DELIVERY HISTORY */
+
+.volunteer-assignment-group:last-of-type {
+  background: #f5f9f4;
+  border-color: #dce9dc;
+  border-top: 4px solid #e58b2b;
+}
+
+/* ASSIGNMENT CARD SPACING */
+
+.volunteer-assignment-group .dashboard-role-grid {
+  gap: 20px;
+}
+
+.volunteer-assignment-group .dashboard-role-card {
+  height: 100%;
+}
+
+/* MOBILE RESPONSIVENESS */
+
+@media (max-width: 600px) {
+  .volunteer-assignment-group {
+    padding: 15px;
+    margin-top: 22px;
+  }
+
+  .volunteer-assignment-group > .dashboard-section-heading {
+    gap: 12px;
+    align-items: flex-start;
+  }
+}

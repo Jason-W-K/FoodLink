@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 
 import { Link } from 'react-router-dom';
+import MapPreview from '../components/MapPreview';
 
 const API_ORIGIN = (
   import.meta.env.VITE_API_URL || 'http://localhost:5000'
@@ -93,6 +94,16 @@ function getMinimumDeadline() {
     .slice(0, 16);
 }
 
+function getMaximumDeadline() {
+  const deadline = new Date();
+  deadline.setDate(deadline.getDate() + 7);
+
+  const localOffset = deadline.getTimezoneOffset() * 60000;
+
+  return new Date(deadline.getTime() - localOffset)
+    .toISOString()
+    .slice(0, 16);
+}
 
 function formatDate(dateValue) {
   if (!dateValue) return 'Not specified';
@@ -137,22 +148,21 @@ const [requestLoading, setRequestLoading] = useState(false);
 const [requestActionId, setRequestActionId] = useState('');
 const [requestMessage, setRequestMessage] = useState({});
   const [adminApplications, setAdminApplications] = useState([]);
-
 const [adminHistory, setAdminHistory] = useState([]);
 const [adminLoading, setAdminLoading] = useState(false);
 const [adminActionId, setAdminActionId] = useState('');
 const [reviewNotes, setReviewNotes] = useState({});
 
-  const [loading, setLoading] = useState(true);
-  const [submitting, setSubmitting] = useState(false);
+const [loading, setLoading] = useState(true);
+const [submitting, setSubmitting] = useState(false);
 
-  const [showForm, setShowForm] = useState(false);
+const [showForm, setShowForm] = useState(false);
+const [formData, setFormData] = useState(initialFormData);
 
-  const [formData, setFormData] = useState(initialFormData);
+const [error, setError] = useState('');
+const [success, setSuccess] = useState('');
 
-  const [error, setError] = useState('');
-  const [success, setSuccess] = useState('');
-  useEffect(() => {
+useEffect(() => {
   if (showForm && donationFormRef.current) {
     donationFormRef.current.scrollIntoView({
       behavior: 'smooth',
@@ -161,27 +171,27 @@ const [reviewNotes, setReviewNotes] = useState({});
   }
 }, [showForm]);
 
-  // ======================================
-  // LOAD AUTHENTICATED USER
-  // ======================================
+// ======================================
+// LOAD AUTHENTICATED USER
+// ======================================
 
-  useEffect(() => {
-    const savedToken = localStorage.getItem('foodlink_token');
-    const savedUser = localStorage.getItem('foodlink_user');
+useEffect(() => {
+  const savedToken = localStorage.getItem('foodlink_token');
+  const savedUser = localStorage.getItem('foodlink_user');
 
-    setToken(savedToken || '');
+  setToken(savedToken || '');
 
-    if (savedUser) {
-      try {
-        setUser(JSON.parse(savedUser));
-      } catch {
-        localStorage.removeItem('foodlink_user');
-        setUser(null);
-      }
+  if (savedUser) {
+    try {
+      setUser(JSON.parse(savedUser));
+    } catch {
+      localStorage.removeItem('foodlink_user');
+      setUser(null);
     }
+  }
 
-    setAuthReady(true);
-  }, []);
+  setAuthReady(true);
+}, []);
 
   // ======================================
   // FETCH DONATIONS BASED ON USER ROLE
@@ -1973,145 +1983,342 @@ const handleRequestVolunteerTransport = async (donationId) => {
     <section className="panel">
 
       <div className="panel-heading">
-        <div>
-          <h2>My transport assignments</h2>
-
-          <p>
-            Track your accepted collections and deliveries.
-          </p>
-        </div>
-
-        <span className="dashboard-count">
-          {myVolunteerAssignments.length} assigned
-        </span>
+      <div>
+        <h2>My transport assignments</h2>
+        <p>
+          Track your active collections and completed deliveries.
+        </p>
       </div>
 
-      {volunteerLoading ? (
-        <div className="empty-state">
-          <p>Loading your assignments...</p>
-        </div>
-      ) : myVolunteerAssignments.length === 0 ? (
-        <div className="empty-state">
-          <Truck size={38} />
+      <span className="dashboard-count">
+        {myVolunteerAssignments.length} assigned
+      </span>
+    </div>
 
-          <h3>You haven't accepted an assignment yet.</h3>
+    {volunteerLoading ? (
+      <div className="empty-state">
+        <p>Loading your assignments...</p>
+      </div>
+    ) : (
+      <>
+        {/* ACTIVE TRANSPORT ASSIGNMENTS */}
+        <div className="volunteer-assignment-group">
 
-          <p>
-            Once you accept a transport request, its progress
-            and collection details will appear here.
-          </p>
-        </div>
-      ) : (
-        <div className="dashboard-role-grid">
+          <div className="dashboard-section-heading">
+            <div>
+              <h3>Active transport assignments</h3>
 
-          {myVolunteerAssignments.map((assignment) => {
+              <p>
+                Manage your ongoing food collections and deliveries.
+              </p>
+            </div>
 
-            const nextSteps = {
-              accepted: {
-                status: 'picked_up',
-                label: 'Confirm food picked up'
-              },
-              picked_up: {
-                status: 'in_transit',
-                label: 'Confirm food in transit'
-              },
-              in_transit: {
-                status: 'delivered',
-                label: 'Confirm delivery'
-              }
-            };
+            <span className="dashboard-count">
+              {
+                myVolunteerAssignments.filter(
+                  assignment => assignment.status !== 'delivered'
+                ).length
+              } active
+            </span>
+          </div>
 
-            const nextStep = nextSteps[assignment.status];
+          {myVolunteerAssignments.filter(
+            assignment => assignment.status !== 'delivered'
+          ).length === 0 ? (
+            <div className="empty-state">
+              <Truck size={38} />
 
-            return (
-              <article
-                className="dashboard-role-card"
-                key={assignment._id}
-              >
-                <span className="dashboard-role-icon">
-                  <Truck size={25} />
-                </span>
+              <h3>No active assignments.</h3>
 
-                <h3>
-                  {assignment.donation?.title || 'Food donation'}
-                </h3>
+              <p>
+                New transport assignments will appear here when
+                you accept them.
+              </p>
+            </div>
+          ) : (
+            <div className="dashboard-role-grid">
 
-                <p>
-                  <strong>Status:</strong>{' '}
-                  {assignment.status.replaceAll('_', ' ')}
-                </p>
+              {myVolunteerAssignments
+                .filter(assignment => assignment.status !== 'delivered')
+                .map((assignment) => {
 
-                <p>
-                  <strong>Donor:</strong>{' '}
-                  {assignment.donor?.organisationName ||
-                    assignment.donor?.name ||
-                    'Not available'}
-                </p>
-
-                <p>
-                  <strong>Recipient:</strong>{' '}
-                  {assignment.recipient?.organisationName ||
-                    assignment.recipient?.name ||
-                    'Not available'}
-                </p>
-
-                <div>
-                  <p>
-                    <strong>Pickup address:</strong>
-                  </p>
-
-                  <p>
-                    {assignment.donation?.pickupAddress ||
-                      'Not available'}
-                  </p>
-                </div>
-
-                <div>
-                  <p>
-                    <strong>Delivery address:</strong>
-                  </p>
-
-                  <p>
-                    {assignment.recipient?.organisationAddress ||
-                      'Not available'}
-                  </p>
-                </div>
-
-                {nextStep ? (
-                  <button
-                    type="button"
-                    className="profile-save-button"
-                    disabled={volunteerActionId === assignment._id}
-                    onClick={() =>
-                      handleUpdateVolunteerAssignment(
-                        assignment._id,
-                        nextStep.status
-                      )
+                  const nextSteps = {
+                    accepted: {
+                      status: 'picked_up',
+                      label: 'Confirm food picked up'
+                    },
+                    picked_up: {
+                      status: 'in_transit',
+                      label: 'Confirm food in transit'
+                    },
+                    in_transit: {
+                      status: 'delivered',
+                      label: 'Confirm delivery'
                     }
-                  >
-                    {volunteerActionId === assignment._id
-                      ? 'Updating...'
-                      : nextStep.label}
-                  </button>
-                ) : (
-                  <p>
-                    <strong>Delivery completed successfully.</strong>
-                  </p>
-                )}
+                  };
 
-              </article>
-            );
-          })}
+                  const nextStep = nextSteps[assignment.status];
 
+                  const pickupAddress =
+                    assignment.donation?.pickupAddress || '';
+
+                  const deliveryAddress =
+                    assignment.recipient?.organisationAddress || '';
+
+                  const pickupMapsUrl = pickupAddress
+                    ? `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(
+                        pickupAddress
+                      )}&travelmode=driving`
+                    : '';
+
+                  const deliveryMapsUrl =
+                    pickupAddress && deliveryAddress
+                      ? `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(
+                          pickupAddress
+                        )}&destination=${encodeURIComponent(
+                          deliveryAddress
+                        )}&travelmode=driving`
+                      : '';
+
+                  return (
+                    <article
+                      className="dashboard-role-card"
+                      key={assignment._id}
+                    >
+                      <span className="dashboard-role-icon">
+                        <Truck size={25} />
+                      </span>
+
+                      <h3>
+                        {assignment.donation?.title || 'Food donation'}
+                      </h3>
+
+                      <p>
+                        <strong>Status:</strong>{' '}
+                        {assignment.status.replaceAll('_', ' ')}
+                      </p>
+
+                      <p>
+                        <strong>Donor:</strong>{' '}
+                        {assignment.donor?.organisationName ||
+                          assignment.donor?.name ||
+                          'Not available'}
+                      </p>
+
+                      <p>
+                        <strong>Recipient:</strong>{' '}
+                        {assignment.recipient?.organisationName ||
+                          assignment.recipient?.name ||
+                          'Not available'}
+                      </p>
+
+                      {/* PICKUP ADDRESS */}
+                      <div>
+                        <p>
+                          <strong>Pickup address:</strong>
+                        </p>
+
+                        <p>{pickupAddress || 'Not available'}</p>
+
+                        {pickupMapsUrl && (
+                          <a
+                            href={pickupMapsUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="map-navigation-link map-pickup-link"
+                          >
+                            <MapPin size={16} />
+                            Navigate to pickup
+                          </a>
+                        )}
+                      </div>
+
+                      {/* DELIVERY ADDRESS */}
+                      <div>
+                        <p>
+                          <strong>Delivery address:</strong>
+                        </p>
+
+                        <p>{deliveryAddress || 'Not available'}</p>
+
+                        {deliveryMapsUrl && (
+                          <a
+                            href={deliveryMapsUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="map-navigation-link map-delivery-link"
+                          >
+                            <MapPin size={16} />
+                            Navigate to recipient
+                          </a>
+                        )}
+                      </div>
+
+                      {/* INTERACTIVE MAP */}
+                      {(pickupAddress || deliveryAddress) && (
+                        <div className="assignment-map-section">
+                          <h4>Transport route preview</h4>
+
+                          <MapPreview
+                            pickupAddress={pickupAddress}
+                            deliveryAddress={deliveryAddress}
+                          />
+                        </div>
+                      )}
+
+                      {/* DELIVERY PROGRESS */}
+                      {nextStep ? (
+                        <button
+                          type="button"
+                          className="profile-save-button"
+                          disabled={volunteerActionId === assignment._id}
+                          onClick={() =>
+                            handleUpdateVolunteerAssignment(
+                              assignment._id,
+                              nextStep.status
+                            )
+                          }
+                        >
+                          {volunteerActionId === assignment._id
+                            ? 'Updating...'
+                            : nextStep.label}
+                        </button>
+                      ) : (
+                        <p>
+                          <strong>Assignment status requires review.</strong>
+                        </p>
+                      )}
+                    </article>
+                  );
+                })}
+
+            </div>
+          )}
         </div>
-      )}
+
+        {/* COMPLETED DELIVERY HISTORY */}
+        <div className="volunteer-assignment-group">
+
+          <div className="dashboard-section-heading">
+            <div>
+              <h3>Completed delivery history</h3>
+
+              <p>
+                Review food deliveries you have successfully completed.
+              </p>
+            </div>
+
+            <span className="dashboard-count">
+              {
+                myVolunteerAssignments.filter(
+                  assignment => assignment.status === 'delivered'
+                ).length
+              } completed
+            </span>
+          </div>
+
+          {myVolunteerAssignments.filter(
+            assignment => assignment.status === 'delivered'
+          ).length === 0 ? (
+            <div className="empty-state">
+              <PackageCheck size={38} />
+
+              <h3>No completed deliveries yet.</h3>
+
+              <p>
+                Your successfully delivered food assignments
+                will appear here.
+              </p>
+            </div>
+          ) : (
+            <div className="dashboard-role-grid">
+
+              {myVolunteerAssignments
+                .filter(assignment => assignment.status === 'delivered')
+                .map((assignment) => (
+
+                  <article
+                    className="dashboard-role-card"
+                    key={assignment._id}
+                  >
+                    <span className="dashboard-role-icon">
+                      <PackageCheck size={25} />
+                    </span>
+
+                    <h3>
+                      {assignment.donation?.title || 'Food donation'}
+                    </h3>
+
+                    <p>
+                      <strong>Status:</strong>{' '}
+                      Delivered
+                    </p>
+                    <p>
+  <strong>Completed on:</strong>{' '}
+  {assignment.deliveredAt
+    ? new Date(assignment.deliveredAt).toLocaleString(
+        'en-KE',
+        {
+          timeZone: 'Africa/Nairobi',
+          dateStyle: 'medium',
+          timeStyle: 'short'
+        }
+      )
+    : 'Completion time unavailable'}
+</p>
+
+                    <p>
+                      <strong>Donor:</strong>{' '}
+                      {assignment.donor?.organisationName ||
+                        assignment.donor?.name ||
+                        'Not available'}
+                    </p>
+
+                    <p>
+                      <strong>Recipient:</strong>{' '}
+                      {assignment.recipient?.organisationName ||
+                        assignment.recipient?.name ||
+                        'Not available'}
+                    </p>
+
+                    <p>
+                      <strong>Pickup address:</strong>
+                    </p>
+
+                    <p>
+                      {assignment.donation?.pickupAddress ||
+                        'Not available'}
+                    </p>
+
+                    <p>
+                      <strong>Delivery address:</strong>
+                    </p>
+
+                    <p>
+                      {assignment.recipient?.organisationAddress ||
+                        'Not available'}
+                    </p>
+
+                    <p>
+                      <strong>Delivery completed successfully.</strong>
+                    </p>
+
+                  </article>
+
+                ))}
+
+            </div>
+          )}
+        </div>
+      </>
+    )}
 
     </section>
   </>
 )}
 
 
-      
+
 {/* ======================================
     ADMIN DASHBOARD
 ====================================== */}
@@ -2544,13 +2751,14 @@ const handleRequestVolunteerTransport = async (donationId) => {
               Collection deadline
 
               <input
-                type="datetime-local"
-                name="collectionDeadline"
-                value={formData.collectionDeadline}
-                onChange={handleChange}
-                min={getMinimumDeadline()}
-                required
-              />
+  type="datetime-local"
+  name="collectionDeadline"
+  value={formData.collectionDeadline}
+  onChange={handleChange}
+  min={getMinimumDeadline()}
+  max={getMaximumDeadline()}
+  required
+/>
             </label>
 
             <label>

@@ -143,7 +143,7 @@ export async function reviewVerification(req, res, next) {
         }
       },
       {
-        new: true,
+        returnDocument: 'after',
         runValidators: true
       }
     )
